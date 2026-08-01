@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: ./gateway
+    ports:
+      - "3000:3000"
+    depends_on:
+      - auth-service
+      - request-service
+
+  auth-service:
+    build: ./services/auth-service
+    environment:
+      - PORT=3001
+      - DB_URI=postgres://user:pass@postgres:5432/auth_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+
+  request-service:
+    build: ./services/request-service
+    environment:
+      - PORT=3002
+      - DB_URI=postgres://user:pass@postgres:5432/request_db
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
